@@ -20,7 +20,7 @@ Lit/Web Components.
 npm install @yukas/junee @yukas/joo
 ```
 
-## Uso — Zitadel + Junee (exemplo Kakeibo)
+## Uso — Zitadel + Junee (exemplo: app de finanças da família)
 
 ```ts
 import { createRouter, defineRoutes } from "@yukas/junee";
@@ -29,9 +29,9 @@ import { createJoo, oidcProvider } from "@yukas/joo";
 const joo = createJoo({
   provider: oidcProvider({
     issuer: "https://auth.exemplo.com",          // Zitadel (discovery)
-    clientId: "kakeibo-web",
-    redirectUri: "https://kakeibo.exemplo.com/auth/callback",
-    postLogoutRedirectUri: "https://kakeibo.exemplo.com/",
+    clientId: "financas-web",
+    redirectUri: "https://financas.exemplo.com/auth/callback",
+    postLogoutRedirectUri: "https://financas.exemplo.com/",
     // Roles do Zitadel → permissões de rota do Junee
     rolePermissions: {
       admin: ["familia:ler", "familia:escrever", "conexao:gerenciar"],
@@ -84,7 +84,7 @@ Comportamento:
 SAML **não roda no browser puro**: a assertion é XML assinado que exige
 validação de assinatura/condições/replay num ACS endpoint com a chave
 privada do Service Provider. Isso é trabalho de servidor. O Joo não finge
-o contrário: para SAML, o backend do app (ex.: o Rust do Kakeibo) fala com
+o contrário: para SAML, o backend do app (ex.: um serviço Rust) fala com
 o IdP e o `serverSessionProvider` só pergunta "quem sou eu e o que posso?" —
 o resto (guards, permissões, retorno à URL original) funciona igual.
 

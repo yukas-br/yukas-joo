@@ -65,8 +65,8 @@ mas secret não se copia entre repos pelo GitHub: colar uma vez neste repo
    token bypass é decisão do Akira (ele é all-packages e serve aos
    outros pacotes até cada um migrar para OIDC).
 
-## 5. Integração no Kakeibo
+## 5. Integração no app consumidor
 
-Junto do Junee na v0.2.0 do app: Zitadel como provedor OIDC, papéis
+Junto do Junee no app consumidor: Zitadel como provedor OIDC, papéis
 admin/esposa virando permissões de rota, link compartilhado com estado
 sobrevivendo ao login.

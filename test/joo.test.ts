@@ -18,7 +18,7 @@ function mockIdp(opts: { roles?: string[]; signWithWrongKey?: boolean } = {}) {
   const signIdToken = (nonce: string) => {
     const header = b64({ alg: "RS256", kid: "k1", typ: "JWT" });
     const payload = b64({
-      iss: issuer, aud: "kakeibo-web", sub: "user-1", name: "Akira",
+      iss: issuer, aud: "financas-web", sub: "user-1", name: "Akira",
       email: "akira@exemplo.com", nonce,
       exp: Math.floor(Date.now() / 1000) + 3600,
       "urn:zitadel:iam:org:project:roles": Object.fromEntries(
@@ -81,9 +81,9 @@ function makeJoo(idp: ReturnType<typeof mockIdp>, extra: object = {}) {
   const storage = memoryStorage();
   const provider = oidcProvider({
     issuer: idp.issuer,
-    clientId: "kakeibo-web",
-    redirectUri: "https://kakeibo.exemplo.com/auth/callback",
-    postLogoutRedirectUri: "https://kakeibo.exemplo.com/",
+    clientId: "financas-web",
+    redirectUri: "https://financas.exemplo.com/auth/callback",
+    postLogoutRedirectUri: "https://financas.exemplo.com/",
     rolePermissions: { admin: ["familia:ler", "familia:escrever", "conexao:gerenciar"], esposa: ["familia:ler", "familia:anotar"] },
     storage,
     fetch: idp.fetchMock,
@@ -145,8 +145,8 @@ test("refresh rotaciona token e ensureFresh renova sessão expirada", async () =
   let now = Date.now();
   const redirects: string[] = [];
   const provider = oidcProvider({
-    issuer: idp.issuer, clientId: "kakeibo-web",
-    redirectUri: "https://kakeibo.exemplo.com/auth/callback",
+    issuer: idp.issuer, clientId: "financas-web",
+    redirectUri: "https://financas.exemplo.com/auth/callback",
     storage: memoryStorage(), fetch: idp.fetchMock,
     redirect: (u) => redirects.push(u), now: () => now,
   });
@@ -168,10 +168,10 @@ test("logout limpa sessão e redireciona ao end_session com id_token_hint", asyn
   const url = new URL(ctx.redirects.at(-1)!);
   assert.equal(url.pathname, "/oidc/v1/end_session");
   assert.ok(url.searchParams.get("id_token_hint"));
-  assert.equal(url.searchParams.get("post_logout_redirect_uri"), "https://kakeibo.exemplo.com/");
+  assert.equal(url.searchParams.get("post_logout_redirect_uri"), "https://financas.exemplo.com/");
 });
 
-// Rotas do Kakeibo: esposa lê/anota, só admin gerencia conexão;
+// Rotas de um app de finanças da família: esposa lê/anota, só admin gerencia conexão;
 // sub-rota pública dentro de área protegida é a exceção programática.
 const definition = defineRoutes({
   locales: ["pt", "en"] as const,
