@@ -16,6 +16,8 @@ export interface OidcEndpoints {
   tokenEndpoint: string;
   userinfoEndpoint?: string;
   endSessionEndpoint?: string;
+  /** Endpoint de revogação de tokens (RFC 7009), ex.: Zitadel /oauth/v2/revoke. */
+  revocationEndpoint?: string;
   jwksUri?: string;
   issuer?: string;
 }
@@ -136,6 +138,7 @@ export class OidcProvider implements AuthProvider {
         tokenEndpoint: doc.token_endpoint,
         userinfoEndpoint: doc.userinfo_endpoint,
         endSessionEndpoint: doc.end_session_endpoint,
+        revocationEndpoint: doc.revocation_endpoint,
         jwksUri: doc.jwks_uri,
         issuer: doc.issuer,
       };
@@ -211,10 +214,42 @@ export class OidcProvider implements AuthProvider {
     }
   }
 
-  /** Logout local: apaga tokens guardados; a sessão SSO do IdP fica. */
-  clearSession(): void {
-    this.storage.remove(TOKENS_KEY);
-    this.storage.remove(PENDING_KEY);
+  /**
+   * Logout local com revogação: revoga refresh e access token no IdP
+   * (RFC 7009, revocation_endpoint do discovery) e apaga os tokens
+   * locais. A sessão SSO do IdP NÃO é encerrada (sem end_session) —
+   * o próximo clique em Entrar pode reaproveitá-la. Best-effort:
+   * se a revogação falhar (rede/endpoint ausente), a sessão local é
+   * apagada mesmo assim, para o usuário nunca ficar preso logado.
+   */
+  async clearSession(): Promise<void> {
+    const stored = this.readTokens();
+    try {
+      if (stored?.refreshToken || stored?.accessToken) {
+        const ep = await this.endpoints().catch(() => null);
+        if (ep?.revocationEndpoint) {
+          if (stored.refreshToken)
+            await this.revoke(ep.revocationEndpoint, stored.refreshToken, "refresh_token");
+          if (stored.accessToken)
+            await this.revoke(ep.revocationEndpoint, stored.accessToken, "access_token");
+        }
+      }
+    } finally {
+      this.storage.remove(TOKENS_KEY);
+      this.storage.remove(PENDING_KEY);
+    }
+  }
+
+  private async revoke(endpoint: string, token: string, hint: string): Promise<void> {
+    await this.fetchFn(endpoint, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        token,
+        token_type_hint: hint,
+        client_id: this.options.clientId,
+      }),
+    }).catch(() => null);
   }
 
   async ensureFresh(session: JooSession): Promise<JooSession | null> {

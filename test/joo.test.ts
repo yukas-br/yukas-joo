@@ -12,7 +12,7 @@ function mockIdp(opts: { roles?: string[]; signWithWrongKey?: boolean } = {}) {
   const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
   const wrong = generateKeyPairSync("rsa", { modulusLength: 2048 });
   const jwk = { ...(publicKey.export({ format: "jwk" }) as object), kid: "k1", alg: "RS256", use: "sig" };
-  const state = { nonce: "", challenge: "", refreshCount: 0, lastTokenBody: new URLSearchParams() };
+  const state = { nonce: "", challenge: "", refreshCount: 0, lastTokenBody: new URLSearchParams(), revoked: [] as URLSearchParams[] };
 
   const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
   const signIdToken = (nonce: string) => {
@@ -42,9 +42,14 @@ function mockIdp(opts: { roles?: string[]; signWithWrongKey?: boolean } = {}) {
         token_endpoint: `${issuer}/oauth/v2/token`,
         userinfo_endpoint: `${issuer}/oidc/v1/userinfo`,
         end_session_endpoint: `${issuer}/oidc/v1/end_session`,
+        revocation_endpoint: `${issuer}/oauth/v2/revoke`,
         jwks_uri: `${issuer}/oauth/v2/keys`,
       });
     if (url === `${issuer}/oauth/v2/keys`) return json({ keys: [jwk] });
+    if (url === `${issuer}/oauth/v2/revoke`) {
+      state.revoked.push(new URLSearchParams(String(init?.body)));
+      return new Response(null, { status: 200 });
+    }
     if (url === `${issuer}/oidc/v1/userinfo`)
       return json({ sub: "user-1", name: "Akira", email: "akira@exemplo.com" });
     if (url === `${issuer}/oauth/v2/token`) {
@@ -336,6 +341,13 @@ test("logoutLocal: limpa sessão do app sem end_session e sem login automático"
   assert.equal(router.current.status, "forbidden");
   await new Promise((r) => setTimeout(r, 30));
   assert.equal(ctx.redirects.length, redirectsBefore);
+  // Tokens revogados no IdP (RFC 7009): refresh e access, com client_id.
+  assert.equal(idp.state.revoked.length, 2);
+  assert.equal(idp.state.revoked[0].get("token"), "rt-1");
+  assert.equal(idp.state.revoked[0].get("token_type_hint"), "refresh_token");
+  assert.equal(idp.state.revoked[0].get("client_id"), "financas-web");
+  assert.equal(idp.state.revoked[1].get("token"), "at-1");
+  assert.equal(idp.state.revoked[1].get("token_type_hint"), "access_token");
   // Tokens locais apagados: init não restaura sessão.
   await ctx.joo.init("/pt/resumo");
   assert.equal(ctx.joo.status, "anonymous");

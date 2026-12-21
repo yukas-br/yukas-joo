@@ -142,7 +142,8 @@ export class Joo {
   }
 
   /**
-   * Sair só deste app: limpa tokens/sessão local, SEM end_session —
+   * Sair só deste app: revoga refresh/access token no IdP (RFC 7009)
+   * e limpa a sessão local, SEM end_session —
    * a sessão SSO do IdP permanece e o próximo clique em Entrar pode
    * reaproveitá-la. Fica na tela de login, sem login automático.
    */

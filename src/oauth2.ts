@@ -14,6 +14,8 @@ export interface OAuth2ProviderOptions extends Omit<OidcProviderOptions, "issuer
   userinfoEndpoint?: string;
   /** Endpoint de logout do provedor, se existir. */
   endSessionEndpoint?: string;
+  /** Endpoint de revogação de tokens (RFC 7009), se existir. */
+  revocationEndpoint?: string;
 }
 
 export class OAuth2Provider extends OidcProvider {
@@ -24,6 +26,7 @@ export class OAuth2Provider extends OidcProvider {
       tokenEndpoint: options.tokenEndpoint,
       userinfoEndpoint: options.userinfoEndpoint,
       endSessionEndpoint: options.endSessionEndpoint,
+      revocationEndpoint: options.revocationEndpoint,
     };
     super({ ...options, endpoints, scope: options.scope ?? "" });
   }

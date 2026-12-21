@@ -56,7 +56,7 @@ export interface AuthProvider {
   login(returnTo: string, opts?: LoginOptions): Promise<void>;
   /** Encerra a sessão local e, se o provedor suportar, a do IdP (end_session). */
   logout(opts?: { returnTo?: string }): Promise<void>;
-  /** Limpa só a sessão/tokens locais, sem tocar na sessão SSO do IdP. */
+  /** Revoga os tokens do app no IdP (RFC 7009) e limpa a sessão local, sem tocar na sessão SSO do IdP. */
   clearSession?(): Promise<void> | void;
   /** Renova a sessão se estiver expirada/perto de expirar. */
   ensureFresh(session: JooSession): Promise<JooSession | null>;
