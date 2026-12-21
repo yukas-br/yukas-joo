@@ -1,0 +1,27 @@
+name: release
+# Publica no npm a cada tag SemVer vX.Y.Z.
+# Primeira publicacao: token bypass (secret NPM_TOKEN da organizacao).
+# Depois que o pacote existe: Trusted Publishing (OIDC) e remover o token.
+on:
+  push: { tags: ["v*.*.*"] }
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, registry-url: "https://registry.npmjs.org" }
+      - run: npm ci
+      - name: Conferir tag x package.json
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          PKG="$(node -p "require('./package.json').version")"
+          [ "$VERSION" = "$PKG" ] || { echo "Tag v$VERSION diverge do package.json ($PKG)"; exit 1; }
+      - run: npm run build
+      - run: npm test
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
