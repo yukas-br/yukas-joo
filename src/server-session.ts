@@ -1,4 +1,4 @@
-import type { AuthProvider, JooSession, PermissionMapper } from "./types.js";
+import type { AuthProvider, JooSession, LoginOptions, PermissionMapper } from "./types.js";
 
 /**
  * Provedor de sessão via backend do app — é o caminho do SAML (e de
@@ -55,7 +55,8 @@ export class ServerSessionProvider implements AuthProvider {
     return { session: await this.fetchSession() };
   }
 
-  async login(returnTo: string): Promise<void> {
+  async login(returnTo: string, opts: LoginOptions = {}): Promise<void> {
+    void opts; // prompt é conceito OIDC; o backend decide a reautenticação
     const param = this.options.returnToParam ?? "returnTo";
     const sep = this.options.loginEndpoint.includes("?") ? "&" : "?";
     this.redirectFn(`${this.options.loginEndpoint}${sep}${param}=${encodeURIComponent(returnTo)}`);

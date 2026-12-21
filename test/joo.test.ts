@@ -317,3 +317,31 @@ test("oauth2 puro: endpoints explícitos, identidade via userinfo, sem id_token"
   assert.equal(joo.user?.name, "Dev");
   assert.ok(joo.can("admin"));
 });
+
+test("logoutLocal: limpa sessão do app sem end_session e sem login automático", async () => {
+  const idp = mockIdp();
+  const ctx = makeJoo(idp);
+  await loginViaCallback(ctx, idp, "/pt/resumo");
+  const router = createRouter(definition, {
+    history: new MemoryHistory("/pt/resumo"), ...ctx.joo.routerOptions(),
+  });
+  ctx.joo.attach(router);
+  assert.equal(router.current.status, "matched");
+  const redirectsBefore = ctx.redirects.length;
+  await ctx.joo.logoutLocal();
+  assert.equal(ctx.joo.status, "anonymous");
+  // Nenhum redirect: sem end_session, sessão SSO do IdP intacta.
+  assert.equal(ctx.redirects.length, redirectsBefore);
+  // Rota protegida fica forbidden (tela de login), sem auto-login.
+  assert.equal(router.current.status, "forbidden");
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(ctx.redirects.length, redirectsBefore);
+  // Tokens locais apagados: init não restaura sessão.
+  await ctx.joo.init("/pt/resumo");
+  assert.equal(ctx.joo.status, "anonymous");
+  // Clique em Entrar: login manual, sem prompt forçado (SSO reaproveita).
+  await ctx.joo.login("/pt/resumo");
+  const authorize = new URL(ctx.redirects.at(-1)!);
+  assert.match(authorize.pathname, /\/oauth\/v2\/authorize/);
+  assert.equal(authorize.searchParams.get("prompt"), null);
+});

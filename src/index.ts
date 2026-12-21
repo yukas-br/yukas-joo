@@ -8,6 +8,6 @@ export type { ServerSessionOptions } from "./server-session.js";
 export { AuthController, defineJooElements } from "./lit.js";
 export { JooError } from "./types.js";
 export type {
-  AuthProvider, ForbiddenBehavior, JooOptions, JooSession, JooState,
+  AuthProvider, ForbiddenBehavior, JooOptions, JooSession, JooState, LoginOptions,
   JooStatus, JooUser, JuneeRouterLike, PermissionMapper, StorageAdapter,
 } from "./types.js";

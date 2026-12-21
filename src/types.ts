@@ -34,6 +34,16 @@ export interface JooState {
  * interface — OIDC/PKCE no browser, OAuth2 genérico e sessão via backend
  * (SAML/OIDC server-side) são implementações dela.
  */
+/** Opções de um login iniciado manualmente (botão "entrar"). */
+export interface LoginOptions {
+  /**
+   * `prompt` do OIDC (ex.: "login" força reautenticação mesmo com
+   * sessão SSO viva no IdP). Só quando o app pede explicitamente;
+   * provedores sem suporte ignoram.
+   */
+  prompt?: string;
+}
+
 export interface AuthProvider {
   readonly kind: string;
   /**
@@ -43,9 +53,11 @@ export interface AuthProvider {
    */
   init(currentUrl: string): Promise<{ session: JooSession | null; returnTo?: string }>;
   /** Inicia o login redirecionando ao provedor, guardando `returnTo`. */
-  login(returnTo: string): Promise<void>;
-  /** Encerra a sessão local e, se o provedor suportar, a do IdP. */
+  login(returnTo: string, opts?: LoginOptions): Promise<void>;
+  /** Encerra a sessão local e, se o provedor suportar, a do IdP (end_session). */
   logout(opts?: { returnTo?: string }): Promise<void>;
+  /** Limpa só a sessão/tokens locais, sem tocar na sessão SSO do IdP. */
+  clearSession?(): Promise<void> | void;
   /** Renova a sessão se estiver expirada/perto de expirar. */
   ensureFresh(session: JooSession): Promise<JooSession | null>;
 }
@@ -67,8 +79,10 @@ export type PermissionMapper = (claims: Record<string, unknown>) => Iterable<str
  * - "home": redireciona para a home do app;
  * - "notFound": redireciona para uma URL inexistente, fingindo que a
  *   rota não existe (o notFound do Junee assume daí).
- * Deslogado é outro caminho: sempre vai para o login do provedor e volta
- * para a URL original.
+ * Deslogado é outro caminho: vai para o login do provedor e volta para
+ * a URL original — exceto logo após um logout explícito, quando o Joo
+ * NÃO dispara login automático (o front mostra a tela de login e só o
+ * clique em Entrar volta, reaproveitando o SSO se ele estiver vivo).
  */
 export type ForbiddenBehavior = "render" | "home" | "notFound";
 

@@ -1,6 +1,6 @@
 import { createCodeChallenge, createCodeVerifier, decodeJwtPayload, randomToken, verifyJwtSignature } from "./pkce.js";
 import { JooError } from "./types.js";
-import type { AuthProvider, JooSession, PermissionMapper, StorageAdapter } from "./types.js";
+import type { AuthProvider, JooSession, LoginOptions, PermissionMapper, StorageAdapter } from "./types.js";
 
 /**
  * Provedor OIDC Authorization Code + PKCE genérico, direto no browser.
@@ -171,7 +171,7 @@ export class OidcProvider implements AuthProvider {
     return { session: refreshed ? this.toSession(refreshed) : null };
   }
 
-  async login(returnTo: string): Promise<void> {
+  async login(returnTo: string, opts: LoginOptions = {}): Promise<void> {
     const ep = await this.endpoints();
     const pending: PendingLogin = {
       verifier: createCodeVerifier(),
@@ -190,6 +190,7 @@ export class OidcProvider implements AuthProvider {
       code_challenge: await createCodeChallenge(pending.verifier),
       code_challenge_method: "S256",
       ...this.options.extraAuthParams,
+      ...(opts.prompt ? { prompt: opts.prompt } : {}),
     });
     this.redirectFn(`${ep.authorizationEndpoint}?${params}`);
   }
@@ -208,6 +209,12 @@ export class OidcProvider implements AuthProvider {
     } else if (opts.returnTo) {
       this.redirectFn(opts.returnTo);
     }
+  }
+
+  /** Logout local: apaga tokens guardados; a sessão SSO do IdP fica. */
+  clearSession(): void {
+    this.storage.remove(TOKENS_KEY);
+    this.storage.remove(PENDING_KEY);
   }
 
   async ensureFresh(session: JooSession): Promise<JooSession | null> {
