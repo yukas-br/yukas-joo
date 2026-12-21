@@ -5,9 +5,9 @@ Estado: lib pronta e testada localmente em `~/workspace/yukas-joo`
 `npm pack --dry-run` ok, 13,4 kB).
 Nome confirmado livre no npm em 2026-12-21 (`npm view @yukas/joo` → 404).
 
-**Logo**: candidato é o carimbo do shisa simplificado
-(`~/workspace/yukas-junee-logo/junee-estudo3-b-transparente.png`) —
-aguardando escolha do Akira, nada aprovado.
+**Logo**: oficial, aprovada pelo Akira em 2026-12-21 — carimbo Bengara
+com shisa guardando o caminho (estudo B da rodada 4), em
+`assets/logo.svg` (+ `assets/favicon.svg`), raster embutido.
 
 ## Sequência de estreia (ordem importa)
 

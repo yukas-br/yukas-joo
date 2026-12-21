@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="Joo — carimbo com shisa guardando o caminho" width="160">
+</p>
+
 # @yukas/joo — じょー, o portão
 
 Plugin de autenticação do [@yukas/junee](https://github.com/yukas-br/yukas-junee):
