@@ -42,6 +42,12 @@ export interface LoginOptions {
    * provedores sem suporte ignoram.
    */
   prompt?: string;
+  /**
+   * Atalho para reautenticação: `true` equivale a `prompt: "login"`
+   * (pede senha de novo mesmo com SSO vivo, sem encerrar o SSO).
+   * `prompt` explícito tem precedência.
+   */
+  reauth?: boolean;
 }
 
 export interface AuthProvider {

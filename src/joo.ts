@@ -138,7 +138,8 @@ export class Joo {
     const target = returnTo ?? this.router?.current.url ?? "/";
     this.loggedOut = false;
     writeLoggedOut(false);
-    await this.options.provider.login(target, opts.prompt ? { prompt: opts.prompt } : undefined);
+    const prompt = opts.prompt ?? (opts.reauth ? "login" : undefined);
+    await this.options.provider.login(target, prompt ? { prompt } : undefined);
   }
 
   /**

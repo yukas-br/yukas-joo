@@ -56,10 +56,12 @@ export class ServerSessionProvider implements AuthProvider {
   }
 
   async login(returnTo: string, opts: LoginOptions = {}): Promise<void> {
-    void opts; // prompt é conceito OIDC; o backend decide a reautenticação
     const param = this.options.returnToParam ?? "returnTo";
     const sep = this.options.loginEndpoint.includes("?") ? "&" : "?";
-    this.redirectFn(`${this.options.loginEndpoint}${sep}${param}=${encodeURIComponent(returnTo)}`);
+    // Repassa prompt/reauth: o backend traduz para o IdP (SAML/OIDC).
+    const prompt = opts.prompt ?? (opts.reauth ? "login" : undefined);
+    const extra = prompt ? `&prompt=${encodeURIComponent(prompt)}` : "";
+    this.redirectFn(`${this.options.loginEndpoint}${sep}${param}=${encodeURIComponent(returnTo)}${extra}`);
   }
 
   async logout(opts: { returnTo?: string } = {}): Promise<void> {

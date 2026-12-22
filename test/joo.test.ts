@@ -356,4 +356,11 @@ test("logoutLocal: limpa sessão do app sem end_session e sem login automático"
   const authorize = new URL(ctx.redirects.at(-1)!);
   assert.match(authorize.pathname, /\/oauth\/v2\/authorize/);
   assert.equal(authorize.searchParams.get("prompt"), null);
+  // Reauth explícito (pós-Sair): prompt=login força senha de novo
+  // mesmo com SSO vivo, sem end_session.
+  await ctx.joo.login("/pt/resumo", { reauth: true });
+  const reauth = new URL(ctx.redirects.at(-1)!);
+  assert.equal(reauth.searchParams.get("prompt"), "login");
+  await ctx.joo.login("/pt/resumo", { prompt: "consent" });
+  assert.equal(new URL(ctx.redirects.at(-1)!).searchParams.get("prompt"), "consent");
 });
